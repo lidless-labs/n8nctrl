@@ -32,25 +32,25 @@ describe("tool annotations", () => {
 
   it("classifies exactly the registered tools", () => {
     assertNoDrift(full.keys(), TOOL_TIERS);
-    expect(full.size).toBe(42);
+    expect(full.size).toBe(43);
   });
 
   it("declares explicit hints on every tool and passes the kit audit", () => {
     assertToolAnnotations(full);
   });
 
-  it("marks the 22 reads read-only and the 20 writes destructive", () => {
+  it("marks the 23 reads read-only and the 20 writes destructive", () => {
     for (const [name, annotations] of full) {
       const isRead = TOOL_TIERS[name] === "read";
       expect(annotations?.readOnlyHint, name).toBe(isRead);
       expect(annotations?.destructiveHint, name).toBe(!isRead);
     }
-    expect([...full.values()].filter((a) => a?.readOnlyHint)).toHaveLength(22);
+    expect([...full.values()].filter((a) => a?.readOnlyHint)).toHaveLength(23);
   });
 
   it("registers only read-only tools when edit is disabled", () => {
     const readOnly = registered({ enableEdit: false });
-    expect(readOnly.size).toBe(22);
+    expect(readOnly.size).toBe(23);
     for (const [name, annotations] of readOnly) expect(annotations?.readOnlyHint, name).toBe(true);
   });
 });

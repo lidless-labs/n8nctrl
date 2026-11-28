@@ -55,7 +55,7 @@ const Schema = Type.Object(
     folderId: Type.Optional(
       Type.String({
         description:
-          "Optional folder id from n8n_list_folders. Sent as folderId on the create request.",
+          "Optional folder id from the n8n UI. Sent as folderId on the create request.",
       }),
     ),
     dryRun: Type.Optional(

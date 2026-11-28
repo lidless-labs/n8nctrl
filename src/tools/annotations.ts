@@ -19,6 +19,7 @@ export const TOOL_TIERS: Readonly<Record<string, ToolTier>> = {
   n8n_scaffold_browser_bridge_node: "read",
   n8n_list_schedules: "read",
   n8n_list_tags: "read",
+  n8n_list_projects: "read",
   n8n_get_workflow_tags: "read",
   n8n_run_audit: "read",
   n8n_find_workflows_using_node_type: "read",

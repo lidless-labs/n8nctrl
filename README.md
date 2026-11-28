@@ -74,7 +74,7 @@ Generated from [`docs/assets/workflows/n8n-ops-loop.json`](docs/assets/workflows
 
 ## Tools
 
-42 tools across read-only ops, the workflow + execution lifecycle, tags, credentials, and users. Write tools (marked) are hidden unless `N8N_ENABLE_EDIT=true`; credential writes (marked ✓✓) need a second gate.
+43 tools across read-only ops, projects, the workflow + execution lifecycle, tags, credentials, and users. Write tools (marked) are hidden unless `N8N_ENABLE_EDIT=true`; credential writes (marked ✓✓) need a second gate.
 
 `n8n_get_workflow` redacts configured API-key values, secret-bearing keys, credential data,
 and header parameter values throughout metadata and definitions, including settings,
@@ -103,6 +103,7 @@ Upstream read-error details are suppressed because they can contain definition f
 | `n8n_find_workflows_using_node_type` | Find every workflow using a given node type (e.g. `n8n-nodes-base.slack`), with `exact` or `contains` match | |
 | `n8n_execution_stats` | Per-workflow stats over a recent window: counts, failure rate, avg + p95 runtime, last failure | |
 | `n8n_list_tags` | List workflow tags with `id`, `name`, `createdAt`, `updatedAt` | |
+| `n8n_list_projects` | List projects and discover ids for workflow `projectId` (owner/admin and plan access may be required) | |
 | `n8n_get_workflow_tags` | Read the tags currently attached to a workflow | |
 | `n8n_list_credentials` | List credentials (metadata only - secrets never echoed; admin/owner key required) | |
 | `n8n_list_users` | List users with pagination, optional roles, and project filtering (instance-owner key required) | |
@@ -196,6 +197,8 @@ Write tools are hidden unless `N8N_ENABLE_EDIT=true`.
 **`n8n_execution_stats`** - composed read-only aggregator over `n8n_list_executions`. Per-workflow counts (total/success/error/canceled/running/waiting/other), failure rate (`error / (success + error + canceled)`), avg + p95 runtime over completed executions, and `lastFailureAt` / `lastSuccessAt`. Optional `workflowId` (single-workflow stats), `sinceHours` (default 24, max 168 = 7d), `maxExecutions` (default 1000, max 5000), `pageSize` (default 250). Pagination stops on the first execution older than the window OR at `maxExecutions`; `stoppedReason` is one of `"window"`, `"cap"`, `"exhausted"`. If `truncated: true`, increase `maxExecutions` or narrow `sinceHours`. The `totals` object includes the same counts + `failureRate` rolled across all workflows in the window. Useful for "which workflows are flaky?" and "what's running long?"
 
 **`n8n_list_tags`** - `GET /tags`. Returns `{ data: [{id, name, createdAt, updatedAt}], nextCursor }`. Optional `limit` (default 100, max 250) and `cursor` (from a previous call's `nextCursor`). Read-only.
+
+**`n8n_list_projects`** - `GET /api/v1/projects`. Returns `{ count, nextCursor, data }` with project rows of exactly `{id, name, type, createdAt, updatedAt}`. Other API fields are dropped. Optional `limit` (default 100, max 250) and `cursor` from the previous page; `nextCursor` is `null` on the last page. Use an id as `n8n_create_workflow`'s `projectId`. Read-only and available with editing disabled. A 401 or 403 returns `ok: false` with `reason: "unauthorized"` or `"forbidden"` and guidance to check the owner/admin API key, permissions, and plan support for projects. Folder ids must be obtained from the n8n UI.
 
 **`n8n_get_workflow_tags`** - `GET /workflows/{id}/tags`. Returns the array of tag objects currently attached. Pairs with `n8n_set_workflow_tags` for diffs and reattach flows.
 

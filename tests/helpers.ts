@@ -34,6 +34,7 @@ export function makeFakeClient(overrides: Partial<FakeClient> = {}): N8nClient {
     deleteWorkflow: vi.fn(),
     retryExecutions: vi.fn(),
     listTags: vi.fn(),
+    listProjects: vi.fn(),
     createTag: vi.fn(),
     deleteTag: vi.fn(),
     getWorkflowTags: vi.fn(),
