@@ -9,6 +9,7 @@ import type { N8nClient } from "./src/client.ts";
 import { makeClient, readConfigFromEnv, type N8nPluginConfig } from "./src/config.ts";
 
 import { createListWorkflowsTool } from "./src/tools/list-workflows.ts";
+import { createSourceControlStatusTool } from "./src/tools/source-control-status.ts";
 import { createGetWorkflowTool } from "./src/tools/get-workflow.ts";
 import { createListExecutionsTool } from "./src/tools/list-executions.ts";
 import { createGetExecutionTool } from "./src/tools/get-execution.ts";
@@ -46,6 +47,7 @@ import { createRetryExecutionsTool } from "./src/tools/retry-executions.ts";
 import { createFindWorkflowsUsingNodeTypeTool } from "./src/tools/find-workflows-using-node-type.ts";
 import { createExecutionStatsTool } from "./src/tools/execution-stats.ts";
 import { createListCredentialsTool } from "./src/tools/list-credentials.ts";
+import { createListUsersTool } from "./src/tools/list-users.ts";
 import { createGetCredentialSchemaTool } from "./src/tools/get-credential-schema.ts";
 import { createFindWorkflowsUsingCredentialTool } from "./src/tools/find-workflows-using-credential.ts";
 import { createCreateCredentialTool } from "./src/tools/create-credential.ts";
@@ -119,6 +121,10 @@ export function buildServer(config: N8nPluginConfig, options: ServerOptions = {}
     version: VERSION,
     description:
       "Ops-focused n8n tools: list, inspect, trigger, validate, and safely edit workflows via the n8n Public API.",
+  });
+
+  bind(server, createSourceControlStatusTool(getClient), {
+    direction: z.enum(["push", "pull"]).describe("Preview outgoing (push) or incoming (pull) changes."),
   });
 
   bind(server, createListWorkflowsTool(getClient), {
@@ -481,6 +487,13 @@ export function buildServer(config: N8nPluginConfig, options: ServerOptions = {}
       .string()
       .optional()
       .describe("Pagination cursor from a previous call's `nextCursor`."),
+  });
+
+  bind(server, createListUsersTool(getClient), {
+    limit: z.number().int().min(1).max(250).optional().describe("Max users returned (default 100)."),
+    cursor: z.string().optional().describe("Pagination cursor from a previous call's `nextCursor`."),
+    includeRole: z.boolean().optional().describe("Include each user's role (default false)."),
+    projectId: z.string().optional().describe("Filter to users in this project."),
   });
 
   bind(server, createGetCredentialSchemaTool(getClient), {

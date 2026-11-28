@@ -41,6 +41,7 @@ export function makeFakeClient(overrides: Partial<FakeClient> = {}): N8nClient {
     setWorkflowTags: vi.fn(),
     runAudit: vi.fn(),
     listCredentials: vi.fn(),
+    listUsers: vi.fn(),
     getCredentialSchema: vi.fn(),
     createCredential: vi.fn(),
     deleteCredential: vi.fn(),
