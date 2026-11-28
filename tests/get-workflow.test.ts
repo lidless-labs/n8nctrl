@@ -19,6 +19,7 @@ describe("n8n_get_workflow", () => {
       nodeTypes: { "n8n-nodes-base.webhook": 1, "n8n-nodes-base.code": 2 } });
     expect(res.details).not.toHaveProperty("definition");
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/workflows/wf-1`);
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("includes the definition when requested", async () => {
@@ -27,11 +28,13 @@ describe("n8n_get_workflow", () => {
     fake.queue({ body: { id: "wf-2", name: "Full", active: false, tags: [], createdAt: "created", updatedAt: "updated", nodes, connections, settings: { timezone: "UTC" } } });
     const res = (await createGetWorkflowTool(() => client).execute("t", { id: "wf-2", includeDefinition: true })) as { details: Record<string, unknown> };
     expect(res.details).toMatchObject({ archived: false, definition: { nodes, connections, settings: { timezone: "UTC" }, staticData: null, pinData: null } });
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("suppresses upstream details on the not-found path", async () => {
     fake.queue({ status: 404, body: { message: "missing workflow" } });
     await expect(createGetWorkflowTool(() => client).execute("t", { id: "404" })).rejects.toThrow("n8n workflow read failed");
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/workflows/404`);
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 });

@@ -17,6 +17,7 @@ describe("n8n_list_workflows", () => {
     ], nextCursor: "next" } });
     const res = (await createListWorkflowsTool(() => client).execute("t", { active: true, tags: "ops", name: "ORDERS", limit: 5 })) as { details: Record<string, unknown> };
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/workflows?active=true&tags=ops&limit=5`);
+    expect(fake.calls[0]?.method).toBe("GET");
     expect(res.details).toEqual({ count: 1, workflows: [{ id: "wf-1", name: "Daily Orders", active: true, archived: false, tags: ["ops"], updatedAt: "updated" }], nextCursor: "next" });
   });
 
@@ -24,6 +25,7 @@ describe("n8n_list_workflows", () => {
     fake.queue({ body: { data: [] } });
     const res = (await createListWorkflowsTool(() => client).execute("t", {})) as { details: Record<string, unknown> };
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/workflows?limit=100`);
+    expect(fake.calls[0]?.method).toBe("GET");
     expect(res.details).toEqual({ count: 0, workflows: [], nextCursor: null });
   });
 

@@ -17,12 +17,22 @@ describe("n8n_get_execution", () => {
     expect(res.details).toMatchObject({ id: "9", workflowId: "wf-1", workflowName: "Flow", status: "success", lastNodeExecuted: "Done" });
     expect(res.details).not.toHaveProperty("runData");
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/executions/9?includeData=true`);
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("includes run data below the configured byte cap", async () => {
     const runData = { Node: [{ result: "short" }] };
     fake.queue({ body: { id: "9", workflowId: "wf-1", finished: false, mode: "manual", data: { resultData: { runData } } } });
     const res = (await tool(1024).execute("t", { id: "9", includeRunData: true })) as { details: Record<string, unknown> };
+    expect(res.details.runData).toEqual(runData);
+    expect(res.details).not.toHaveProperty("_truncated");
+  });
+
+  it("returns run data whole when its serialized size equals the byte cap", async () => {
+    const runData = { Node: [{ result: "exact" }] };
+    const maxLogBytes = Buffer.byteLength(JSON.stringify(runData));
+    fake.queue({ body: { id: "9", workflowId: "wf-1", finished: true, mode: "manual", data: { resultData: { runData } } } });
+    const res = (await tool(maxLogBytes).execute("t", { id: "9", includeRunData: true })) as { details: Record<string, unknown> };
     expect(res.details.runData).toEqual(runData);
     expect(res.details).not.toHaveProperty("_truncated");
   });
@@ -35,11 +45,13 @@ describe("n8n_get_execution", () => {
     expect(truncated._truncated).toBe(true);
     expect(truncated._hint).toContain(`actual ${Buffer.byteLength(JSON.stringify(runData))}`);
     expect(truncated._tail).toBe(JSON.stringify(runData).slice(-24));
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("surfaces the not-found path without upstream response details", async () => {
     fake.queue({ status: 404, body: { message: "not found" } });
     await expect(tool().execute("t", { id: "404" })).rejects.toThrow("n8n execution read failed");
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/executions/404?includeData=true`);
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 });

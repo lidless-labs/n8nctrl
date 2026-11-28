@@ -48,5 +48,6 @@ describe("n8n_validate_workflow", () => {
     expect(result.details).toMatchObject({ workflowId: "wf-1", workflowName: "Current", nodeCount: 2,
       summary: { errors: 0, warnings: 0, info: 0, ok: true }, issues: [] });
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/workflows/wf-1`);
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 });

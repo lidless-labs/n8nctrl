@@ -17,6 +17,7 @@ describe("n8n_list_executions", () => {
     expect(fake.calls.map((call) => call.url)).toEqual([
       `${BASE}/api/v1/executions?workflowId=wf-1&status=error&limit=8`, `${BASE}/api/v1/workflows?limit=250`,
     ]);
+    expect(fake.calls.map((call) => call.method)).toEqual(["GET", "GET"]);
     expect(res.details).toMatchObject({ count: 1, executions: [{ id: "e-1", workflowId: "wf-1", workflowName: "Orders", status: "error" }] });
   });
 
