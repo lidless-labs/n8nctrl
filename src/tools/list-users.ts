@@ -60,7 +60,16 @@ export function createListUsersTool(getClient: () => N8nClient) {
             action: "list_users",
             reason: err.status === 401 ? "unauthorized" : "forbidden",
             error: client.redact(err.message),
-            hint: "GET /users is only available to the instance owner. Use an API key belonging to the instance owner.",
+            hint: "GET /users is only available to the instance owner. Use a valid API key belonging to the instance owner; a scoped key also needs the user:list scope.",
+          });
+        }
+        if (err instanceof N8nApiError && err.status === 404 && projectId !== undefined) {
+          return jsonToolResult({
+            ok: false,
+            action: "list_users",
+            reason: "project_not_found",
+            error: client.redact(err.message),
+            hint: "No project has that projectId. Use n8n_list_projects or the n8n UI to find the project id.",
           });
         }
         throw err;

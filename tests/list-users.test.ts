@@ -96,6 +96,14 @@ describe("n8n_list_users through public entry points", () => {
     expect(fake.calls).toHaveLength(1);
   });
 
+  it("returns a structured result when the project id does not exist", async () => {
+    fake.queue({ status: 404, body: { message: "The given projectId does not exist" } });
+    const { details } = await call({ projectId: "project-old" });
+    expect(details).toMatchObject({ ok: false, action: "list_users", reason: "project_not_found" });
+    expect(details.hint).toMatch(/projectId/);
+    expect(fake.calls).toHaveLength(1);
+  });
+
   it.each([0, 251, 1.5, "10"])("rejects invalid limit %s before fetching", async (limit) => {
     expect((await call({ limit })).result.isError).toBe(true);
     expect(fake.calls).toHaveLength(0);
