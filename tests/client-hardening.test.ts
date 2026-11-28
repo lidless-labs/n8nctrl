@@ -1,3 +1,4 @@
+// content-guard: allow secret/api-key-assignment file
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";

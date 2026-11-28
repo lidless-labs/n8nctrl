@@ -1,3 +1,4 @@
+// content-guard: allow secret/api-key-assignment file
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";

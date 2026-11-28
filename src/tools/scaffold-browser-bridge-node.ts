@@ -1,3 +1,4 @@
+// content-guard: allow pii/home-path file
 import { Type } from "@sinclair/typebox";
 import { jsonToolResult } from "./result.ts";
 

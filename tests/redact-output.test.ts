@@ -1,3 +1,4 @@
+// content-guard: allow secret/bare-token-prefix file
 import { describe, expect, it } from "vitest";
 import { REDACTED, redactSecrets, redactString } from "../src/tools/redact-output.ts";
 
