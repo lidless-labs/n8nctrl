@@ -7,6 +7,7 @@ import { createExecutionStatsTool } from "../src/tools/execution-stats.ts";
 import { createGetWorkflowTool } from "../src/tools/get-workflow.ts";
 import { createListCredentialsTool } from "../src/tools/list-credentials.ts";
 import { createListTagsTool } from "../src/tools/list-tags.ts";
+import { createListProjectsTool } from "../src/tools/list-projects.ts";
 import { createListWorkflowsTool } from "../src/tools/list-workflows.ts";
 import { makeFakeClient } from "./helpers.ts";
 
@@ -136,6 +137,10 @@ describe("golden result details contracts", () => {
         data: [{ id: "tag-1", name: "prod" }],
         nextCursor: "tag-next",
       }),
+      listProjects: vi.fn().mockResolvedValue({
+        data: [{ id: "project-1", name: "Operations", type: "team" }],
+        nextCursor: "project-next",
+      }),
       listCredentials: vi.fn().mockResolvedValue({
         data: [{ id: "cred-1", name: "GitHub", type: "githubApi" }],
         nextCursor: "cred-next",
@@ -179,6 +184,13 @@ describe("golden result details contracts", () => {
       data: [{ id: "tag-1", name: "prod" }],
     });
 
+    const listProjects = await execute(createListProjectsTool(() => client), {});
+    expectDetailsField(listProjects, {
+      count: 1,
+      nextCursor: "project-next",
+      data: [{ id: "project-1", name: "Operations", type: "team" }],
+    });
+
     const listCredentials = await execute(createListCredentialsTool(() => client), {});
     expectDetailsField(listCredentials, {
       count: 1,
@@ -196,6 +208,25 @@ describe("golden result details contracts", () => {
       workflowCount: 1,
       totals: { total: 1, success: 1 },
     });
+  });
+});
+
+describe("golden project read registration contract", () => {
+  it.each([false, true])("registers projects in both adapters with enableEdit=%s", (enableEdit) => {
+    const config = baseConfig({ enableEdit });
+    const server = buildServer(config);
+    expect(registeredToolNames(server)).toContain("n8n_list_projects");
+    expect(pluginRegisteredToolNames(config)).toContain("n8n_list_projects");
+    expect(registeredToolParameterNames(server, "n8n_list_projects")).toEqual(["limit", "cursor"]);
+    const properties = pluginToolParameters(config, "n8n_list_projects");
+    expect(properties.limit).toMatchObject({ type: "integer", minimum: 1, maximum: 250 });
+    expect(properties.cursor).toMatchObject({ type: "string" });
+    const schema = (server as unknown as {
+      _registeredTools: Record<string, { inputSchema: { safeParse: (value: unknown) => { success: boolean } } }>;
+    })._registeredTools.n8n_list_projects.inputSchema;
+    expect(schema.safeParse({}).success).toBe(true);
+    expect(schema.safeParse({ limit: 250, cursor: "next-page" }).success).toBe(true);
+    for (const limit of [0, 251, 1.5]) expect(schema.safeParse({ limit }).success).toBe(false);
   });
 });
 

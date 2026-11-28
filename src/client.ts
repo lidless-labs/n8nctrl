@@ -111,6 +111,14 @@ export interface N8nTag {
   updatedAt?: string;
 }
 
+export interface N8nProject {
+  id: string;
+  name: string;
+  type?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 /**
  * Shape returned by POST /credentials and DELETE /credentials/{id}. The
  * `data` field is `writeOnly` per n8n's OpenAPI spec — n8n never echoes it
@@ -514,6 +522,17 @@ export class N8nClient {
     for (let i = 0; i < workerCount; i++) workers.push(worker());
     await Promise.all(workers);
     return results;
+  }
+
+  async listProjects(
+    params: { limit?: number; cursor?: string } = {},
+  ): Promise<N8nListResponse<N8nProject>> {
+    const qs = new URLSearchParams();
+    if (params.limit) qs.set("limit", String(params.limit));
+    if (params.cursor) qs.set("cursor", params.cursor);
+    return this.request<N8nListResponse<N8nProject>>(
+      `/api/v1/projects${qs.toString() ? `?${qs}` : ""}`,
+    );
   }
 
   async listTags(params: {

@@ -29,6 +29,7 @@ import { createPinNodeDataTool } from "./src/tools/pin-node-data.ts";
 import { createUnpinNodeDataTool } from "./src/tools/unpin-node-data.ts";
 import { createListSchedulesTool } from "./src/tools/list-schedules.ts";
 import { createListTagsTool } from "./src/tools/list-tags.ts";
+import { createListProjectsTool } from "./src/tools/list-projects.ts";
 import { createGetWorkflowTagsTool } from "./src/tools/get-workflow-tags.ts";
 import { createCreateTagTool } from "./src/tools/create-tag.ts";
 import { createDeleteTagTool } from "./src/tools/delete-tag.ts";
@@ -83,6 +84,7 @@ export default definePluginEntry({
     );
     api.registerTool(createListSchedulesTool(getClient) as AnyAgentTool);
     api.registerTool(createListTagsTool(getClient) as AnyAgentTool);
+    api.registerTool(createListProjectsTool(getClient) as AnyAgentTool);
     api.registerTool(createGetWorkflowTagsTool(getClient) as AnyAgentTool);
     api.registerTool(createRunAuditTool(getClient) as AnyAgentTool);
     api.registerTool(

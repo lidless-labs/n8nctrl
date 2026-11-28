@@ -36,6 +36,7 @@ import { createPinNodeDataTool } from "./src/tools/pin-node-data.ts";
 import { createUnpinNodeDataTool } from "./src/tools/unpin-node-data.ts";
 import { createListSchedulesTool } from "./src/tools/list-schedules.ts";
 import { createListTagsTool } from "./src/tools/list-tags.ts";
+import { createListProjectsTool } from "./src/tools/list-projects.ts";
 import { createGetWorkflowTagsTool } from "./src/tools/get-workflow-tags.ts";
 import { createCreateTagTool } from "./src/tools/create-tag.ts";
 import { createDeleteTagTool } from "./src/tools/delete-tag.ts";
@@ -334,6 +335,20 @@ export function buildServer(config: N8nPluginConfig, options: ServerOptions = {}
       .describe(
         "When workflowId is omitted, max workflows to fetch and scan (default 100).",
       ),
+  });
+
+  bind(server, createListProjectsTool(getClient), {
+    limit: z
+      .number()
+      .int()
+      .min(1)
+      .max(250)
+      .optional()
+      .describe("Max projects returned (default 100)."),
+    cursor: z
+      .string()
+      .optional()
+      .describe("Pagination cursor from a previous call's `nextCursor`."),
   });
 
   bind(server, createListTagsTool(getClient), {
