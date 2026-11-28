@@ -8,6 +8,7 @@ import { annotationsFromTiers, type ToolAnnotations, type ToolTier } from "@lidl
  */
 export const TOOL_TIERS: Readonly<Record<string, ToolTier>> = {
   n8n_list_workflows: "read",
+  n8n_source_control_status: "read",
   n8n_get_workflow: "read",
   n8n_list_executions: "read",
   n8n_get_execution: "read",

@@ -2,6 +2,7 @@ import { definePluginEntry, type AnyAgentTool } from "openclaw/plugin-sdk/plugin
 import type { N8nClient } from "./src/client.ts";
 import { makeClient, resolveConfig, type N8nPluginConfig } from "./src/config.ts";
 import { createListWorkflowsTool } from "./src/tools/list-workflows.ts";
+import { createSourceControlStatusTool } from "./src/tools/source-control-status.ts";
 import { createGetWorkflowTool } from "./src/tools/get-workflow.ts";
 import { createListExecutionsTool } from "./src/tools/list-executions.ts";
 import { createGetExecutionTool } from "./src/tools/get-execution.ts";
@@ -56,6 +57,7 @@ export default definePluginEntry({
     const getClient = lazyClient(config);
 
     api.registerTool(createListWorkflowsTool(getClient) as AnyAgentTool);
+    api.registerTool(createSourceControlStatusTool(getClient) as AnyAgentTool);
     api.registerTool(createGetWorkflowTool(getClient) as AnyAgentTool);
     api.registerTool(createListExecutionsTool(getClient) as AnyAgentTool);
     api.registerTool(
