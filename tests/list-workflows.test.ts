@@ -33,5 +33,6 @@ describe("n8n_list_workflows", () => {
     fake.queue({ body: { data: [{ id: "wf-1", name: "Orders", active: false, createdAt: "", updatedAt: "" }] } });
     const res = (await createListWorkflowsTool(() => client).execute("t", { name: "billing" })) as { details: { workflows: unknown[]; count: number } };
     expect(res.details).toEqual({ count: 0, workflows: [], nextCursor: null });
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 });

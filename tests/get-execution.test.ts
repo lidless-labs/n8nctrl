@@ -25,7 +25,8 @@ describe("n8n_get_execution", () => {
     fake.queue({ body: { id: "9", workflowId: "wf-1", finished: false, mode: "manual", data: { resultData: { runData } } } });
     const res = (await tool(1024).execute("t", { id: "9", includeRunData: true })) as { details: Record<string, unknown> };
     expect(res.details.runData).toEqual(runData);
-    expect(res.details).not.toHaveProperty("_truncated");
+    expect(res.details.runData).not.toHaveProperty("_truncated");
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("returns run data whole when its serialized size equals the byte cap", async () => {
@@ -34,7 +35,8 @@ describe("n8n_get_execution", () => {
     fake.queue({ body: { id: "9", workflowId: "wf-1", finished: true, mode: "manual", data: { resultData: { runData } } } });
     const res = (await tool(maxLogBytes).execute("t", { id: "9", includeRunData: true })) as { details: Record<string, unknown> };
     expect(res.details.runData).toEqual(runData);
-    expect(res.details).not.toHaveProperty("_truncated");
+    expect(res.details.runData).not.toHaveProperty("_truncated");
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("truncates oversized run data and reports the serialized byte size", async () => {
@@ -49,8 +51,12 @@ describe("n8n_get_execution", () => {
   });
 
   it("surfaces the not-found path without upstream response details", async () => {
-    fake.queue({ status: 404, body: { message: "not found" } });
-    await expect(tool().execute("t", { id: "404" })).rejects.toThrow("n8n execution read failed");
+    const upstreamText = "fixture upstream execution response";
+    fake.queue({ status: 404, body: { message: upstreamText } });
+    const error = await tool().execute("t", { id: "404" }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe("n8n execution read failed; upstream details suppressed to protect execution secrets");
+    expect((error as Error).message).not.toContain(upstreamText);
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/executions/404?includeData=true`);
     expect(fake.calls[0]?.method).toBe("GET");
   });

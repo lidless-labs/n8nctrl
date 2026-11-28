@@ -26,6 +26,8 @@ describe("n8n_list_webhooks", () => {
       { method: "POST", path: "/webhook/default-method" },
       { method: "POST", path: "/form/signup", triggerUrl: "https://n8n.example.com/n8n/form/signup" },
     ]);
+    expect(fake.calls[0]?.method).toBe("GET");
+    expect(fake.calls[1]?.method).toBe("GET");
   });
 
   it("filters inactive workflows by default", async () => {
@@ -47,6 +49,7 @@ describe("n8n_list_webhooks", () => {
     const res = (await createListWebhooksTool({ getClient: () => client, baseUrl: BASE }).execute("t", { activeOnly: false })) as { details: Record<string, unknown> };
     expect(res.details.activeOnly).toBe(false);
     expect(res.details.webhooks).toHaveLength(1);
+    expect(fake.calls[0]?.url).toBe(`${BASE}api/v1/workflows?limit=50`);
     expect(fake.calls[0]?.method).toBe("GET");
     expect(fake.calls[1]?.method).toBe("GET");
   });

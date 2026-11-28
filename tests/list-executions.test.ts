@@ -25,11 +25,13 @@ describe("n8n_list_executions", () => {
     fake.queue({ body: { data: [] } }, { body: { data: [] } });
     const res = (await createListExecutionsTool(() => client).execute("t", {})) as { details: Record<string, unknown> };
     expect(res.details).toEqual({ count: 0, executions: [], nextCursor: null });
+    expect(fake.calls.map((call) => call.method)).toEqual(["GET", "GET"]);
   });
 
   it("keeps execution rows when workflow-name lookup fails", async () => {
     fake.queue({ body: { data: [{ id: "e-2", workflowId: "wf-unknown", finished: false, mode: "manual" }] } }, { status: 500, body: { message: "unavailable" } });
     const res = (await createListExecutionsTool(() => client).execute("t", {})) as { details: { executions: Array<Record<string, unknown>> } };
     expect(res.details.executions).toMatchObject([{ id: "e-2", workflowId: "wf-unknown", workflowName: null, status: "running" }]);
+    expect(fake.calls.map((call) => call.method)).toEqual(["GET", "GET"]);
   });
 });

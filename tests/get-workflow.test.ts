@@ -32,8 +32,12 @@ describe("n8n_get_workflow", () => {
   });
 
   it("suppresses upstream details on the not-found path", async () => {
-    fake.queue({ status: 404, body: { message: "missing workflow" } });
-    await expect(createGetWorkflowTool(() => client).execute("t", { id: "404" })).rejects.toThrow("n8n workflow read failed");
+    const upstreamText = "fixture upstream workflow response";
+    fake.queue({ status: 404, body: { message: upstreamText } });
+    const error = await createGetWorkflowTool(() => client).execute("t", { id: "404" }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe("n8n workflow read failed; upstream details suppressed to protect workflow secrets");
+    expect((error as Error).message).not.toContain(upstreamText);
     expect(fake.calls[0]?.url).toBe(`${BASE}/api/v1/workflows/404`);
     expect(fake.calls[0]?.method).toBe("GET");
   });

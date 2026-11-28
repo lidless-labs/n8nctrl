@@ -27,6 +27,7 @@ describe("n8n_validate_workflow", () => {
     ], connections: {} });
     expect(result.details.issues.map((issue) => issue.code)).toEqual(["missing-trigger", "orphan-node"]);
     expect(result.details.summary).toEqual({ errors: 1, warnings: 1, info: 0, ok: false });
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("reports deprecated nodes, legacy Code APIs, and disabled nodes", async () => {
@@ -38,6 +39,7 @@ describe("n8n_validate_workflow", () => {
       "deprecated-node-type", "code-node-require", "code-node-old-node-ref", "code-node-items-global", "disabled-node",
     ]);
     expect(result.details.summary).toEqual({ errors: 0, warnings: 4, info: 1, ok: true });
+    expect(fake.calls[0]?.method).toBe("GET");
   });
 
   it("returns no issues for a connected trigger workflow using the current Code API", async () => {
