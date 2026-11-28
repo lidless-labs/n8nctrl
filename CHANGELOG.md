@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Added
+- `n8n_source_control_status` previews pending source control changes in the required `push` or `pull` direction. Read-only, available through MCP and OpenClaw, with full-result counts by status and type, metadata-only rows capped at 250, and setup hints for HTTP 401, 403, and 404. Requires n8n >=2.39.0, Enterprise with environments enabled, and `sourceControl:read` scope.
+
 ### Changed
 - Bumped `@lidless-labs/effect-operator-kit` to `1505318b2625fc273c51018389e2c61677e073d7`. MCP tool results, including error results, are now capped at 90,000 UTF-8 bytes. The cap runs after redaction, so a secret cannot be cut in half by the cut and slip past it. An oversize result is cut with a `[truncated: output was N bytes, limit is M bytes ...]` marker and carries `structuredContent: { truncated: true, ... }`. Results under the cap are unchanged. The repo-owned `details` field on tool results is unchanged.
 - `tools/list` now carries tool annotations. The 20 read tools declare `readOnlyHint: true`; the 20 edit-gated tools (workflow, execution, tag and credential writes, `n8n_trigger`) declare `destructiveHint: true`. Registering a tool with no entry in `src/tools/annotations.ts` throws.

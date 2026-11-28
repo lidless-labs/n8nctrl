@@ -74,7 +74,7 @@ Generated from [`docs/assets/workflows/n8n-ops-loop.json`](docs/assets/workflows
 
 ## Tools
 
-40 tools across read-only ops, the workflow + execution lifecycle, tags, and credentials. Write tools (marked) are hidden unless `N8N_ENABLE_EDIT=true`; credential writes (marked ✓✓) need a second gate.
+41 tools across read-only ops, the workflow + execution lifecycle, tags, and credentials. Write tools (marked) are hidden unless `N8N_ENABLE_EDIT=true`; credential writes (marked ✓✓) need a second gate.
 
 `n8n_get_workflow` redacts configured API-key values, secret-bearing keys, credential data,
 and header parameter values throughout metadata and definitions, including settings,
@@ -88,6 +88,7 @@ Upstream read-error details are suppressed because they can contain definition f
 | Tool | Purpose | Write |
 |---|---|---|
 | `n8n_list_workflows` | List workflows, filter by `active` / `tags` / `name` | |
+| `n8n_source_control_status` | Preview pending source control changes in the required `push` or `pull` direction | |
 | `n8n_get_workflow` | Fetch one workflow, optionally with a redacted node graph | |
 | `n8n_list_executions` | List recent executions, filter by workflow / status | |
 | `n8n_get_execution` | Fetch an execution with per-node run log + raw error | |
@@ -132,6 +133,8 @@ Write tools are hidden unless `N8N_ENABLE_EDIT=true`.
 
 <details>
 <summary><b>Detailed tool reference</b></summary>
+
+**`n8n_source_control_status`** - Read-only `GET /source-control/status?direction=<direction>`, where `direction` is required and must be `"push"` or `"pull"`. Returns `{direction, count, byStatus, byType, data, truncated}`. Each inline row retains only `{file, id, name, type, status, location}`. Inline `data` is capped at 250 rows; `truncated: true` signals omitted rows, while `count`, `byStatus`, and `byType` summarize the full response. Requires n8n >=2.39.0, Enterprise with environments enabled, and an API key with `sourceControl:read` scope. HTTP 401, 403, and 404 return `ok: false` with setup hints. See [the environments API guide](https://docs.n8n.io/administer/use-source-control-and-environments/use-environments-via-api) and [the source control API reference](https://docs.n8n.io/connect/n8n-api/source-control).
 
 **`n8n_list_workflows`** - filter by `active`, `tags`, `name` (substring), `limit`. Pass the previous `nextCursor` as `cursor` to fetch the next page. Returns id, name, active state, tags, updatedAt.
 
