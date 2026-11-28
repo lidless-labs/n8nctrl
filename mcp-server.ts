@@ -46,6 +46,7 @@ import { createRetryExecutionsTool } from "./src/tools/retry-executions.ts";
 import { createFindWorkflowsUsingNodeTypeTool } from "./src/tools/find-workflows-using-node-type.ts";
 import { createExecutionStatsTool } from "./src/tools/execution-stats.ts";
 import { createListCredentialsTool } from "./src/tools/list-credentials.ts";
+import { createListUsersTool } from "./src/tools/list-users.ts";
 import { createGetCredentialSchemaTool } from "./src/tools/get-credential-schema.ts";
 import { createFindWorkflowsUsingCredentialTool } from "./src/tools/find-workflows-using-credential.ts";
 import { createCreateCredentialTool } from "./src/tools/create-credential.ts";
@@ -471,6 +472,13 @@ export function buildServer(config: N8nPluginConfig, options: ServerOptions = {}
       .string()
       .optional()
       .describe("Pagination cursor from a previous call's `nextCursor`."),
+  });
+
+  bind(server, createListUsersTool(getClient), {
+    limit: z.number().int().min(1).max(250).optional().describe("Max users returned (default 100)."),
+    cursor: z.string().optional().describe("Pagination cursor from a previous call's `nextCursor`."),
+    includeRole: z.boolean().optional().describe("Include each user's role (default false)."),
+    projectId: z.string().optional().describe("Filter to users in this project."),
   });
 
   bind(server, createGetCredentialSchemaTool(getClient), {

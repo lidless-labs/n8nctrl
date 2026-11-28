@@ -39,6 +39,7 @@ import { createRetryExecutionsTool } from "./src/tools/retry-executions.ts";
 import { createFindWorkflowsUsingNodeTypeTool } from "./src/tools/find-workflows-using-node-type.ts";
 import { createExecutionStatsTool } from "./src/tools/execution-stats.ts";
 import { createListCredentialsTool } from "./src/tools/list-credentials.ts";
+import { createListUsersTool } from "./src/tools/list-users.ts";
 import { createGetCredentialSchemaTool } from "./src/tools/get-credential-schema.ts";
 import { createFindWorkflowsUsingCredentialTool } from "./src/tools/find-workflows-using-credential.ts";
 import { createCreateCredentialTool } from "./src/tools/create-credential.ts";
@@ -92,6 +93,7 @@ export default definePluginEntry({
     );
     api.registerTool(createExecutionStatsTool(getClient) as AnyAgentTool);
     api.registerTool(createListCredentialsTool(getClient) as AnyAgentTool);
+    api.registerTool(createListUsersTool(getClient) as AnyAgentTool);
     api.registerTool(
       createGetCredentialSchemaTool(getClient) as AnyAgentTool,
     );

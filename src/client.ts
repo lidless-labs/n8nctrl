@@ -152,6 +152,17 @@ export interface N8nCredentialListItem extends N8nCredentialResponse {
   shared?: N8nCredentialSharedItem[];
 }
 
+export interface N8nUser {
+  id: string;
+  email: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  isPending: boolean;
+  createdAt: string;
+  updatedAt: string;
+  role?: string;
+}
+
 export interface N8nAuditOptions {
   daysAbandonedWorkflow?: number;
   categories?: Array<
@@ -590,6 +601,25 @@ export class N8nClient {
       method: "PUT",
       body: JSON.stringify(body),
     });
+  }
+
+  async listUsers(params: {
+    limit?: number;
+    cursor?: string;
+    includeRole?: boolean;
+    projectId?: string;
+  } = {}): Promise<N8nListResponse<N8nUser>> {
+    const qs = new URLSearchParams();
+    if (params.limit !== undefined) qs.set("limit", String(params.limit));
+    if (params.cursor !== undefined) qs.set("cursor", params.cursor);
+    if (params.includeRole !== undefined) qs.set("includeRole", String(params.includeRole));
+    if (params.projectId !== undefined) {
+      assertSafeId(params.projectId, "project id");
+      qs.set("projectId", params.projectId);
+    }
+    return this.request<N8nListResponse<N8nUser>>(
+      `/api/v1/users${qs.toString() ? `?${qs}` : ""}`,
+    );
   }
 
   async listCredentials(

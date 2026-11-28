@@ -74,7 +74,7 @@ Generated from [`docs/assets/workflows/n8n-ops-loop.json`](docs/assets/workflows
 
 ## Tools
 
-41 tools across read-only ops, the workflow + execution lifecycle, tags, and credentials. Write tools (marked) are hidden unless `N8N_ENABLE_EDIT=true`; credential writes (marked ✓✓) need a second gate.
+42 tools across read-only ops, the workflow + execution lifecycle, tags, credentials, and users. Write tools (marked) are hidden unless `N8N_ENABLE_EDIT=true`; credential writes (marked ✓✓) need a second gate.
 
 `n8n_get_workflow` redacts configured API-key values, secret-bearing keys, credential data,
 and header parameter values throughout metadata and definitions, including settings,
@@ -105,6 +105,7 @@ Upstream read-error details are suppressed because they can contain definition f
 | `n8n_list_tags` | List workflow tags with `id`, `name`, `createdAt`, `updatedAt` | |
 | `n8n_get_workflow_tags` | Read the tags currently attached to a workflow | |
 | `n8n_list_credentials` | List credentials (metadata only - secrets never echoed; admin/owner key required) | |
+| `n8n_list_users` | List users with pagination, optional roles, and project filtering (instance-owner key required) | |
 | `n8n_get_credential_schema` | Fetch the JSON schema for a credential type (e.g. `freshdeskApi`) | |
 | `n8n_find_workflows_using_credential` | Find every workflow node that references a credential by `id` (preferred) or `name` substring; rotation/blast-radius scanner | |
 | `n8n_check_disabled_nodes` | Scan workflows for `disabled: true` nodes - common drift signals not surfaced in the n8n UI | |
@@ -205,6 +206,8 @@ Write tools are hidden unless `N8N_ENABLE_EDIT=true`.
 **`n8n_set_workflow_tags`** - `PUT /workflows/{id}/tags`. **REPLACES** the workflow's tag set (not append) - pass the full desired list. Empty `tagIds: []` clears all tags. Tag ids are deduped before send. Requires `confirm: true` (reversible by re-setting). Returns `ok: false` with `reason: "not_found"` on 404 (the workflow id OR one of the tag ids does not exist; verify both with `n8n_list_workflows` and `n8n_list_tags`).
 
 **`n8n_list_credentials`** - `GET /credentials`. Returns metadata only - n8n's API explicitly excludes the `data` field (encrypted secrets) from list responses, and the tool layer strips `data` defensively in case of a future regression. Each row: `{id, name, type, createdAt, updatedAt, shared[]}`. Optional `limit` (default 100, max 250) and `cursor`. Requires the API key to belong to an instance owner or admin - non-admin keys get `ok: false, reason: "unauthorized"` with a clear hint.
+
+**`n8n_list_users`** - `GET /users`. Read-only. Returns `{ count, nextCursor, data }`, with `nextCursor: null` on the last page. Rows allow only `id`, `email`, `firstName`, `lastName`, `isPending`, `createdAt`, `updatedAt`, and `role` when present. Other upstream fields, including `apiKey`, are dropped. Optional `limit` (default 100, max 250), `cursor`, `includeRole` (boolean, default false), and `projectId` (validated project id). Requires an instance-owner API key; HTTP 401 and 403 return `ok: false` with an instance-owner and `user:list` scope hint. A 404 for an unknown `projectId` returns `ok: false` with `reason: "project_not_found"`. See the [n8n users API](https://docs.n8n.io/connect/n8n-api/user).
 
 **`n8n_get_credential_schema`** - `GET /credentials/schema/{credentialTypeName}`. Returns the raw JSON Schema describing the required `data` shape for a credential type (e.g. `freshdeskApi` → `{ apiKey, domain }` required). Use this **before** calling `n8n_create_credential` so you know what fields to populate. 404 returns `reason: "not_found"`; 401 returns `reason: "unauthorized"`.
 

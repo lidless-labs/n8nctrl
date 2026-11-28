@@ -6,6 +6,7 @@ import type { N8nPluginConfig } from "../src/config.ts";
 import { createExecutionStatsTool } from "../src/tools/execution-stats.ts";
 import { createGetWorkflowTool } from "../src/tools/get-workflow.ts";
 import { createListCredentialsTool } from "../src/tools/list-credentials.ts";
+import { createListUsersTool } from "../src/tools/list-users.ts";
 import { createListTagsTool } from "../src/tools/list-tags.ts";
 import { createListWorkflowsTool } from "../src/tools/list-workflows.ts";
 import { makeFakeClient } from "./helpers.ts";
@@ -140,6 +141,10 @@ describe("golden result details contracts", () => {
         data: [{ id: "cred-1", name: "GitHub", type: "githubApi" }],
         nextCursor: "cred-next",
       }),
+      listUsers: vi.fn().mockResolvedValue({
+        data: [{ id: "user-1", email: "user@example.com", apiKey: "fixture-secret" }],
+        nextCursor: "user-next",
+      }),
       listExecutions: vi.fn().mockResolvedValue({
         data: [
           {
@@ -185,6 +190,14 @@ describe("golden result details contracts", () => {
       nextCursor: "cred-next",
       data: [{ id: "cred-1", name: "GitHub", type: "githubApi" }],
     });
+
+    const listUsers = await execute(createListUsersTool(() => client), {});
+    expectDetailsField(listUsers, {
+      count: 1,
+      nextCursor: "user-next",
+      data: [{ id: "user-1", email: "user@example.com" }],
+    });
+    expect(JSON.stringify(listUsers)).not.toContain("fixture-secret");
 
     const executionStats = await execute(createExecutionStatsTool(() => client), {
       sinceHours: 24,
@@ -263,6 +276,21 @@ describe("golden credential write registration gates", () => {
     );
     expect(full).toContain("n8n_create_credential");
     expect(full).toContain("n8n_delete_credential");
+  });
+});
+
+describe("golden list-users registration contract", () => {
+  it("exposes the same four optional parameters in MCP and OpenClaw with writes disabled", () => {
+    const expected = ["cursor", "includeRole", "limit", "projectId"];
+    expect(registeredToolParameterNames(buildServer(baseConfig()), "n8n_list_users").sort()).toEqual(expected);
+    const properties = pluginToolParameters(baseConfig(), "n8n_list_users");
+    expect(Object.keys(properties).sort()).toEqual(expected);
+    expect(properties.limit).toMatchObject({ type: "integer", minimum: 1, maximum: 250 });
+    expect(properties.cursor).toMatchObject({ type: "string" });
+    expect(properties.includeRole).toMatchObject({ type: "boolean" });
+    expect(properties.projectId).toMatchObject({ type: "string" });
+    expect(createListUsersTool(() => makeFakeClient()).parameters.required).toBeUndefined();
+    expect(pluginRegisteredToolNames(baseConfig())).toEqual(registeredToolNames(buildServer(baseConfig())));
   });
 });
 

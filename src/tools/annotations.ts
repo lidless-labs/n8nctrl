@@ -24,6 +24,7 @@ export const TOOL_TIERS: Readonly<Record<string, ToolTier>> = {
   n8n_find_workflows_using_node_type: "read",
   n8n_execution_stats: "read",
   n8n_list_credentials: "read",
+  n8n_list_users: "read",
   n8n_get_credential_schema: "read",
   n8n_find_workflows_using_credential: "read",
   n8n_check_disabled_nodes: "read",
