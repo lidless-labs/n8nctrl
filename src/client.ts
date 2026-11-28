@@ -49,6 +49,17 @@ export interface N8nListResponse<T> {
   nextCursor?: string;
 }
 
+export type N8nSourceControlDirection = "push" | "pull";
+
+export interface N8nSourceControlStatusItem {
+  file: string;
+  id: string;
+  name: string;
+  type: string;
+  status: string;
+  location: string;
+}
+
 export type N8nExecutionStatus =
   | "success"
   | "error"
@@ -188,6 +199,17 @@ export class N8nClient {
 
   redact(text: string): string {
     return redactKey(text, this.apiKey);
+  }
+
+  async getSourceControlStatus(
+    direction: N8nSourceControlDirection,
+  ): Promise<{ data: N8nSourceControlStatusItem[] }> {
+    if (direction !== "push" && direction !== "pull") {
+      throw new Error('direction must be "push" or "pull"');
+    }
+    return this.request<{ data: N8nSourceControlStatusItem[] }>(
+      `/api/v1/source-control/status?direction=${direction}`,
+    );
   }
 
   async listWorkflows(params: {

@@ -9,6 +9,7 @@ import type { N8nClient } from "./src/client.ts";
 import { makeClient, readConfigFromEnv, type N8nPluginConfig } from "./src/config.ts";
 
 import { createListWorkflowsTool } from "./src/tools/list-workflows.ts";
+import { createSourceControlStatusTool } from "./src/tools/source-control-status.ts";
 import { createGetWorkflowTool } from "./src/tools/get-workflow.ts";
 import { createListExecutionsTool } from "./src/tools/list-executions.ts";
 import { createGetExecutionTool } from "./src/tools/get-execution.ts";
@@ -119,6 +120,10 @@ export function buildServer(config: N8nPluginConfig, options: ServerOptions = {}
     version: VERSION,
     description:
       "Ops-focused n8n tools: list, inspect, trigger, validate, and safely edit workflows via the n8n Public API.",
+  });
+
+  bind(server, createSourceControlStatusTool(getClient), {
+    direction: z.enum(["push", "pull"]).describe("Preview outgoing (push) or incoming (pull) changes."),
   });
 
   bind(server, createListWorkflowsTool(getClient), {

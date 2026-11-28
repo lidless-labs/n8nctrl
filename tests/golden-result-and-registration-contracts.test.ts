@@ -294,6 +294,19 @@ describe("golden list-users registration contract", () => {
   });
 });
 
+describe("golden source control status registration contract", () => {
+  it.each([false, true])("registers read-only status on both surfaces with edit=%s", (enableEdit) => {
+    const config = baseConfig({ enableEdit });
+    const server = buildServer(config);
+    expect(registeredToolNames(server)).toContain("n8n_source_control_status");
+    expect(pluginRegisteredToolNames(config)).toContain("n8n_source_control_status");
+    expect(registeredToolParameterNames(server, "n8n_source_control_status")).toEqual(["direction"]);
+    const properties = pluginToolParameters(config, "n8n_source_control_status");
+    expect(Object.keys(properties)).toEqual(["direction"]);
+    expect(properties.direction).toMatchObject({ anyOf: [{ const: "push" }, { const: "pull" }] });
+  });
+});
+
 describe("golden confirm-gated write registration contracts", () => {
   const CONFIRM_GATED_WRITE_TOOLS = [
     "n8n_unarchive_workflow",
