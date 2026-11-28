@@ -39,7 +39,14 @@ export function createListProjectsTool(getClient: () => N8nClient) {
         return jsonToolResult({
           count: page.data.length,
           nextCursor: page.nextCursor ?? null,
-          data: page.data,
+          // Explicit projection: the API also returns creator ids, descriptions and telemetry tags.
+          data: page.data.map((project) => ({
+            id: project.id,
+            name: project.name,
+            type: project.type ?? null,
+            createdAt: project.createdAt ?? null,
+            updatedAt: project.updatedAt ?? null,
+          })),
         });
       } catch (err) {
         if (err instanceof N8nApiError && (err.status === 401 || err.status === 403)) {

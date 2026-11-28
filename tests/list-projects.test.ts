@@ -17,8 +17,12 @@ describe("n8n_list_projects", () => {
 
   afterEach(() => fake.restore());
 
-  it("GETs the projects page with encoded pagination and preserves project rows", async () => {
-    const data = [{ id: "project-1", name: "Operations", type: "team" }];
+  it("GETs the projects page with encoded pagination and projects explicit fields", async () => {
+    const data = [{
+      id: "project-1", name: "Operations", type: "team", icon: { type: "emoji", value: "x" },
+      description: "internal", customTelemetryTags: ["t"], creatorId: "user-1",
+      createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-02T00:00:00.000Z",
+    }];
     fake.queue({ body: { data, nextCursor: "next-page" } });
     const result = await createListProjectsTool(() => client).execute("call-1", {
       limit: 250,
@@ -36,7 +40,14 @@ describe("n8n_list_projects", () => {
     expect(call.method).toBe("GET");
     expect(call.body).toBeNull();
     expect(call.headers["x-n8n-api-key"]).toBe("test-key");
-    expect(result.details).toEqual({ count: 1, nextCursor: "next-page", data });
+    expect(result.details).toEqual({
+      count: 1,
+      nextCursor: "next-page",
+      data: [{
+        id: "project-1", name: "Operations", type: "team",
+        createdAt: "2026-01-01T00:00:00.000Z", updatedAt: "2026-01-02T00:00:00.000Z",
+      }],
+    });
   });
 
   it("omits optional query parameters and normalizes an empty final page", async () => {
