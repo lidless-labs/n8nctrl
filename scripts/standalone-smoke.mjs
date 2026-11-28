@@ -62,7 +62,7 @@ try {
     try {
       await client.connect(transport, { timeout: 10_000 });
       const { tools } = await client.listTools({}, { timeout: 10_000 });
-      assert.equal(tools.length, proxmox ? 96 : 20, `${name}: unexpected default tool set`);
+      assert.equal(tools.length, proxmox ? 96 : 21, `${name}: unexpected default tool set`);
       assert.equal(new Set(tools.map(tool => tool.name)).size, tools.length);
       console.log(`${name}: MCP initialized, ${tools.length} tools`);
     } catch (error) {
