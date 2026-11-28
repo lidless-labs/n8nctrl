@@ -1,4 +1,3 @@
-// content-guard: allow pii/home-path file
 import { Type } from "@sinclair/typebox";
 import { jsonToolResult } from "./result.ts";
 
@@ -31,6 +30,7 @@ const Schema = Type.Object(
     bridgeDir: Type.Optional(
       Type.String({
         description:
+          // content-guard: allow pii/home-path
           "Absolute path to the browser-bridge checkout on the n8n host. Default '/home/user/.openclaw/workspace/pipeline/work/browser-bridge' to match docs/n8n-usage.md.",
       }),
     ),
@@ -54,6 +54,7 @@ const Schema = Type.Object(
 const SLUG_RE = /^[a-z][a-z0-9-]*$/;
 const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
 const DEFAULT_BRIDGE_DIR =
+  // content-guard: allow pii/home-path
   "/home/user/.openclaw/workspace/pipeline/work/browser-bridge";
 
 export function createScaffoldBrowserBridgeNodeTool() {
