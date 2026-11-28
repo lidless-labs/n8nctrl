@@ -1,3 +1,4 @@
+// content-guard: allow secret/api-key-assignment file
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { N8nClient } from "../src/client.ts";
 import { createListExecutionsTool } from "../src/tools/list-executions.ts";

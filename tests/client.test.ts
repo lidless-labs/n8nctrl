@@ -1,3 +1,4 @@
+// content-guard: allow secret/api-key-assignment file
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { N8nApiError, N8nClient } from "../src/client.ts";
 import { makeFakeFetch, type FakeFetch } from "./helpers-fetch.ts";
