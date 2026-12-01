@@ -225,6 +225,25 @@ describe("n8n_search_executions output hardening", () => {
 });
 
 describe("execution search redaction before snippets", () => {
+  it("returns no match for text found only in a masked field", async () => {
+    const maskedValue = "fixture-only-purple-penguin";
+    const detail = errorExecution("1", "request failed", {
+      data: { resultData: { error: { message: "request failed", authorization: maskedValue } } },
+    });
+    const client = makeFakeClient({
+      listExecutions: vi.fn().mockResolvedValue({ data: [summary()] }),
+      listWorkflows: vi.fn().mockResolvedValue({ data: [] }),
+      getExecution: vi.fn().mockResolvedValue(detail),
+    });
+
+    const details = await run(buildTool(client), { query: maskedValue });
+
+    expect(details.scannedCount).toBe(1);
+    expect(details.skippedCount).toBe(0);
+    expect(details.matchCount).toBe(0);
+    expect(details.matches).toEqual([]);
+  });
+
   it("redacts configured values and names before a small snippet can split them", async () => {
     const known = "fixture-configured-" + "x".repeat(180) + "sensitive-tail";
     const source = errorExecution("1", "context " + known + " needle", {
