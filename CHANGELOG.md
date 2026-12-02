@@ -22,6 +22,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **Breaking**. `n8n_scaffold_browser_bridge_node` requires an absolute `bridgeDir` without control characters and quotes it in Execute Command mode. Pass an absolute path and use the generated command as returned.
 - MCP `tools/list` declares `readOnlyHint: true` for 23 read tools and `destructiveHint: true` for 20 edit-gated tools.
 - Bundled Effect Operator Kit is pinned to v0.3.0.
+- Updated the MCP SDK and Zod runtime dependencies, pinned the OpenClaw development dependency, and added dependency overrides for body-parser, esbuild, and OpenClaw's MCP SDK, undici, and Zod.
 
 ### Fixed
 - `n8n_list_executions` and `n8n_list_workflows` accept the previous page's `nextCursor` as `cursor`.
