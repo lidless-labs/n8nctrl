@@ -18,7 +18,7 @@ import { runAudit } from "./tools/run-audit.ts";
 import { redactSecrets } from "./tools/redact-output.ts";
 import { stripCredentialData } from "./tools/redact-credential.ts";
 
-export const VERSION = "0.14.3";
+export const VERSION = "0.15.0";
 
 export class UsageError extends Error {}
 

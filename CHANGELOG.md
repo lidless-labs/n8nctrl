@@ -4,24 +4,28 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-02
+
 ### Added
-- `n8n_list_projects` lists projects (`GET /api/v1/projects`) so a workflow `projectId` can be found without the UI. Rows carry only `id`, `name`, `type`, `createdAt` and `updatedAt`. Read-only and available with editing disabled.
-- Read-only `n8n_list_users` in MCP and OpenClaw, with pagination, optional roles, and validated project filtering. User responses allow only identity metadata and role; HTTP 401 and 403 include an instance-owner hint.
-- `n8n_source_control_status` previews pending source control changes in the required `push` or `pull` direction. Read-only, available through MCP and OpenClaw, with full-result counts by status and type, metadata-only rows capped at 250, and setup hints for HTTP 401, 403, and 404. Requires n8n >=2.39.0, Enterprise with environments enabled, and `sourceControl:read` scope.
+- `n8n_list_projects` lists projects so callers can look up a workflow's `projectId`. Each row contains `id`, `name`, `type`, `createdAt`, and `updatedAt`. Available in MCP and OpenClaw with editing disabled.
+- `n8n_list_users` lists user identity metadata in MCP and OpenClaw with pagination, optional roles, and project filtering. Use an instance-owner API key with `user:list` if scoped. An unknown project returns `project_not_found`.
+- `n8n_source_control_status` previews pending source control changes in the required `push` or `pull` direction. Available in MCP and OpenClaw with editing disabled. Counts cover the full result and metadata rows are capped at 250. Requires n8n 2.39.0 or later, Enterprise with environments enabled, and the `sourceControl:read` scope.
 
 ### Changed
-- Bumped `@lidless-labs/effect-operator-kit` to `1505318b2625fc273c51018389e2c61677e073d7`. MCP tool results, including error results, are now capped at 90,000 UTF-8 bytes. The cap runs after redaction, so a secret cannot be cut in half by the cut and slip past it. An oversize result is cut with a `[truncated: output was N bytes, limit is M bytes ...]` marker and carries `structuredContent: { truncated: true, ... }`. Results under the cap are unchanged. The repo-owned `details` field on tool results is unchanged.
-- `tools/list` now carries tool annotations. The 23 read tools declare `readOnlyHint: true`; the 20 edit-gated tools (workflow, execution, tag and credential writes, `n8n_trigger`) declare `destructiveHint: true`. Registering a tool with no entry in `src/tools/annotations.ts` throws.
-- API and webhook requests no longer follow redirects, and responses are read through a byte budget (default 10 MiB, `maxResponseBytes` on the client).
-- The client validates its base URL: http(s) only, no embedded credentials.
-- `n8n_get_execution` now returns status and the error summary by default. Pass `includeRunData: true` for the per-node run log.
-- Execution errors, run data, and search snippets have secret-bearing keys and token-shaped strings redacted, and results carry a notice that the content is untrusted workflow output. Execution search matches against redacted data, so text present only in masked fields cannot produce a match.
-- `n8n_diff_workflow` compares real paths and opens snapshot files without following a final symlink, so a link inside `backupDir` can no longer point at a file outside it.
-- `n8n_scaffold_browser_bridge_node` requires an absolute `bridgeDir`, rejects control characters, and single-quotes the directory in Execute Command mode.
-- `n8nctrl credentials list` strips any credential `data` field, matching the MCP tool.
+- **Breaking**. `n8n_get_execution` returns status and the error summary by default. Pass `includeRunData: true` to include the redacted per-node run log.
+- **Breaking**. `n8n_get_workflow`, `n8n_get_execution`, and `n8n_search_executions` wrap their JSON text in an `untrusted_workflow_data` envelope. Extract the JSON inside the envelope before parsing and handle truncated text. OpenClaw callers can read the structured `details` field.
+- **Breaking**. Workflow definitions, execution errors, run data, and search snippets redact sensitive values. Execution search matches against redacted data. Search for terms that remain visible after masking. Use an n8n export or a trusted backup for exact workflow restores.
+- **Breaking**. The CLI redacts workflow and execution inspection output, suppresses upstream errors from `workflows get` and `executions get`, and omits credential `data` from `credentials list`. Treat inspection JSON as redacted and use the command's exit code to detect read failures.
+- **Breaking**. Oversize MCP tool results, including errors, can be truncated at the 90,000-byte UTF-8 cap after redaction. Handle the truncation marker and check `structuredContent.truncated` when present. Workflow inspection text also has an 80,000-byte cap inside its envelope.
+- **Breaking**. API and webhook requests refuse redirects and default to a 10 MiB response limit. Configure the final HTTP(S) endpoint without embedded credentials, use smaller pages where supported, or set `maxResponseBytes` when constructing `N8nClient`.
+- **Breaking**. `n8n_diff_workflow` refuses snapshot paths outside the resolved backup directory and final symlinks. Use a regular snapshot file inside `backupDir` or provide an inline snapshot.
+- **Breaking**. `n8n_scaffold_browser_bridge_node` requires an absolute `bridgeDir` without control characters and quotes it in Execute Command mode. Pass an absolute path and use the generated command as returned.
+- MCP `tools/list` declares `readOnlyHint: true` for 23 read tools and `destructiveHint: true` for 20 edit-gated tools.
+- Bundled Effect Operator Kit is pinned to v0.3.0.
 
 ### Fixed
-- `n8n_list_executions` and `n8n_list_workflows` accept a `cursor` input, so a non-null `nextCursor` can be followed to the next page.
+- `n8n_list_executions` and `n8n_list_workflows` accept the previous page's `nextCursor` as `cursor`.
+- Updated the locked `cross-spawn`, `hono`, and `@hono/node-server` versions.
 
 ## [0.14.3] - 2026-10-19
 
@@ -180,6 +184,7 @@ No behavior changes. Docs and metadata only.
 - MCP stdio wrapper so the plugin runs in any MCP-compatible client (Claude Desktop, Claude Code, Codex CLI, Hermes Agent).
 - Built as a first-class OpenClaw plugin (shared gateway process, auth profiles, hooks).
 
+[0.15.0]: https://github.com/lidless-labs/n8nctrl/releases/tag/v0.15.0
 [0.12.0]: https://github.com/lidless-labs/n8nctrl/releases/tag/v0.12.0
 [0.11.0]: https://github.com/lidless-labs/n8nctrl/releases/tag/v0.11.0
 [0.10.0]: https://github.com/lidless-labs/n8nctrl/releases/tag/v0.10.0
