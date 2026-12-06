@@ -492,6 +492,27 @@ The two are complementary. One helps build; this one helps run.
 - **Not a hosted service.** No daemon, no telemetry. It runs as a local stdio process (or an in-process OpenClaw plugin) and talks only to the n8n instance you configure.
 - **Not a credential exfiltration path.** Credential reads return metadata only; credential writes are double-gated and `data` is stripped from every response branch. See the [Security model](#security-model).
 
+## FAQ
+
+**Can an AI agent activate, deactivate, or delete n8n workflows by accident?**
+No. Mutating and destructive workflow operations stay gated behind explicit opt-in and confirmation controls.
+
+**Does `n8nctrl` work with both self-hosted n8n and n8n Cloud?**
+Yes. Any instance exposing the standard n8n REST API (`N8N_URL` and `N8N_API_KEY`) works over both the CLI (`n8nctrl`) and stdio MCP server (`n8n-ops-mcp`).
+
+**How does `n8nctrl` differ from n8n's built-in MCP trigger nodes?**
+n8n's built-in MCP trigger exposes a single workflow as a tool. `n8nctrl` operates the n8n instance itself: inspect, validate, execute, diff, and audit workflows from shells, cron, and AI clients.
+
+## Part of Lidless Labs
+
+`n8nctrl` is maintained by [Lidless Labs](https://lidless.dev) ([GitHub](https://github.com/lidless-labs)). Related automation and homelab tools:
+
+- [proxmox-mcp](https://github.com/lidless-labs/proxmox-mcp) - Proxmox VE MCP server and CLI with gated writes
+- [adguardctrl](https://github.com/lidless-labs/adguardctrl) - AdGuard Home DNS CLI and MCP server with confirm-gated writes
+- [librenmsctrl](https://github.com/lidless-labs/librenmsctrl) - LibreNMS devices, ports, and alerts over CLI and MCP
+- [immichctrl](https://github.com/lidless-labs/immichctrl) - Immich photo library CLI and MCP server, writes off by default
+- [jellyctrl](https://github.com/lidless-labs/jellyctrl) - Jellyfin media server CLI and MCP server with gated writes
+
 ## Development
 
 ```bash
