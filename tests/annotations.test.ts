@@ -69,6 +69,7 @@ describe("tool annotations on tools/list", () => {
       "n8n_retry_execution",
       "n8n_retry_executions",
       "n8n_save_workflow",
+      "n8n_set_workflow_tags",
       "n8n_trigger",
       "n8n_unarchive_workflow",
       "n8n_unpin_node_data",
@@ -76,15 +77,14 @@ describe("tool annotations on tools/list", () => {
   });
 
   it.each([
-    ["n8n_create_workflow", false],
-    ["n8n_create_tag", false],
-    ["n8n_set_workflow_tags", true],
-    ["n8n_scaffold_browser_bridge_node", false],
-  ])("publishes %s as non-destructive", (name, idempotentHint) => {
+    "n8n_create_workflow",
+    "n8n_create_tag",
+    "n8n_scaffold_browser_bridge_node",
+  ])("publishes %s as non-destructive", (name) => {
     expect(full.get(name)).toMatchObject({
       readOnlyHint: false,
       destructiveHint: false,
-      idempotentHint,
+      idempotentHint: false,
     });
   });
 

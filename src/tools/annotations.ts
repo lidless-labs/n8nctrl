@@ -31,7 +31,6 @@ export const TOOL_TIERS: Readonly<Record<string, ToolTier>> = {
 
   n8n_create_workflow: "additive",
   n8n_create_tag: "additive",
-  n8n_set_workflow_tags: "update",
   n8n_scaffold_browser_bridge_node: "additive",
 
   n8n_trigger: "destructive",
@@ -47,6 +46,7 @@ export const TOOL_TIERS: Readonly<Record<string, ToolTier>> = {
   n8n_delete_workflow: "destructive",
   n8n_pin_node_data: "destructive",
   n8n_unpin_node_data: "destructive",
+  n8n_set_workflow_tags: "destructive", // Replaces the complete tag set, including clearing it.
   n8n_delete_tag: "destructive",
   n8n_retry_executions: "destructive",
   n8n_create_credential: "destructive",
