@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { assertNoDrift, assertToolAnnotations, type ToolAnnotations } from "@lidless-labs/effect-operator-kit";
@@ -20,38 +20,94 @@ function config(overrides: Partial<N8nPluginConfig> = {}): N8nPluginConfig {
   };
 }
 
-function registered(overrides: Partial<N8nPluginConfig>): Map<string, ToolAnnotations | undefined> {
-  const tools = (buildServer(config(overrides)) as unknown as {
-    _registeredTools: Record<string, { annotations?: ToolAnnotations }>;
-  })._registeredTools;
-  return new Map(Object.entries(tools).map(([name, tool]) => [name, tool.annotations]));
+async function listed(overrides: Partial<N8nPluginConfig>) {
+  const server = buildServer(config(overrides));
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  const client = new Client({ name: "annotations-test", version: "0.0.0" });
+  try {
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    const { tools } = await client.listTools();
+    return new Map(tools.map(({ name, annotations }) => [name, annotations]));
+  } finally {
+    await client.close();
+    await server.close();
+  }
 }
 
-describe("tool annotations", () => {
-  const full = registered({ enableEdit: true, enableCredentialsWrite: true });
+describe("tool annotations on tools/list", () => {
+  let full: Map<string, ToolAnnotations | undefined>;
 
-  it("classifies exactly the registered tools", () => {
+  beforeAll(async () => {
+    full = await listed({ enableEdit: true, enableCredentialsWrite: true });
+  });
+
+  it("classifies exactly the registered tools with explicit hints", () => {
     assertNoDrift(full.keys(), TOOL_TIERS);
+    assertToolAnnotations(full);
     expect(full.size).toBe(43);
   });
 
-  it("declares explicit hints on every tool and passes the kit audit", () => {
-    assertToolAnnotations(full);
+  it("requires approval for destructive tools", () => {
+    const destructiveNames = [...full]
+      .filter(([, annotations]) => annotations?.destructiveHint === true)
+      .map(([name]) => name)
+      .sort();
+
+    expect(destructiveNames).toEqual([
+      "n8n_activate",
+      "n8n_archive_workflow",
+      "n8n_cancel_execution",
+      "n8n_create_credential",
+      "n8n_deactivate",
+      "n8n_delete_credential",
+      "n8n_delete_execution",
+      "n8n_delete_executions",
+      "n8n_delete_tag",
+      "n8n_delete_workflow",
+      "n8n_pin_node_data",
+      "n8n_retry_execution",
+      "n8n_retry_executions",
+      "n8n_save_workflow",
+      "n8n_set_workflow_tags",
+      "n8n_trigger",
+      "n8n_unarchive_workflow",
+      "n8n_unpin_node_data",
+    ]);
   });
 
-  it("marks the 23 reads read-only and the 20 writes destructive", () => {
-    for (const [name, annotations] of full) {
-      const isRead = TOOL_TIERS[name] === "read";
-      expect(annotations?.readOnlyHint, name).toBe(isRead);
-      expect(annotations?.destructiveHint, name).toBe(!isRead);
+  it.each([
+    "n8n_create_workflow",
+    "n8n_create_tag",
+    "n8n_scaffold_browser_bridge_node",
+  ])("publishes %s as non-destructive", (name) => {
+    expect(full.get(name)).toMatchObject({
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+    });
+  });
+
+  it("marks trigger open-world", () => {
+    expect(full.get("n8n_trigger")?.openWorldHint).toBe(true);
+  });
+
+  it("registers reads and the local scaffold when editing is disabled", async () => {
+    const editDisabled = await listed({ enableEdit: false, enableCredentialsWrite: true });
+    expect(editDisabled.size).toBe(23);
+    expect(editDisabled.has("n8n_scaffold_browser_bridge_node")).toBe(true);
+    for (const [name, annotations] of editDisabled) {
+      expect(annotations?.readOnlyHint, name).toBe(name !== "n8n_scaffold_browser_bridge_node");
+      expect(annotations?.destructiveHint, name).toBe(false);
     }
-    expect([...full.values()].filter((a) => a?.readOnlyHint)).toHaveLength(23);
   });
 
-  it("registers only read-only tools when edit is disabled", () => {
-    const readOnly = registered({ enableEdit: false });
-    expect(readOnly.size).toBe(23);
-    for (const [name, annotations] of readOnly) expect(annotations?.readOnlyHint, name).toBe(true);
+  it("requires the separate credential write gate", async () => {
+    const editOnly = await listed({ enableEdit: true });
+    expect([...full.keys()].filter((name) => !editOnly.has(name)).sort()).toEqual([
+      "n8n_create_credential",
+      "n8n_delete_credential",
+    ]);
   });
 });
 

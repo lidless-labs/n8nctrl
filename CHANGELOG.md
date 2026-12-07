@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ## [Unreleased]
 
+### Changed
+- MCP clients such as Executor v2 receive a non-destructive hint for workflow creation, tag creation, and browser-bridge scaffolding. Workflow triggering keeps its approval hint and also declares `openWorldHint: true` because it can run a workflow or call a webhook.
+
 ## [0.15.0] - 2026-12-02
 
 ### Added
