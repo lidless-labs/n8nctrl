@@ -68,7 +68,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@sinclair/typebox": "^0.34.0",
-    "effect": "^3.21.4",
+    "effect": "^4.2.1",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -80,13 +80,13 @@
     }
   },
   "devDependencies": {
-    "@lidless-labs/effect-operator-kit": "github:lidless-labs/effect-operator-kit#v0.3.0",
-    "@types/node": "^22.0.0",
-    "openclaw": "2026.8.35",
-    "tsup": "^8.4.0",
+    "@lidless-labs/effect-operator-kit": "github:lidless-labs/effect-operator-kit#v0.3.1",
+    "@types/node": "^26.6.11",
+    "openclaw": "2026.12.5",
+    "tsup": "^9.0.0",
     "tsx": "^4.19.0",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.5"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
